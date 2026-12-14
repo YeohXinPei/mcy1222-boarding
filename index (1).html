@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>川毅航空 · MCY1222 生日特别航班</title>
+<style>
+:root{
+  --sky:#eaf6fd; --sky2:#d6eefb; --blue:#8fd0f3; --mid:#55ade0; --deep:#2a7fbd;
+  --ink:#1f3a56; --muted:#6f8ca6; --card:#ffffff; --ok:#3bb37a; --bad:#e46a6a; --gold:#f5b942;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:linear-gradient(180deg,#c9e8fa 0%,#e6f5fd 40%,#f6fbfe 100%);
+  color:var(--ink);min-height:100vh;overflow-x:hidden;
+}
+/* 背景云朵 */
+.cloud{position:fixed;background:#fff;border-radius:999px;opacity:.75;z-index:0;filter:blur(.5px);animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:55%;height:160%;left:15%;top:-70%}
+.cloud::after{width:40%;height:130%;right:12%;top:-50%}
+.c1{width:120px;height:34px;top:9%;left:-130px;animation-duration:38s}
+.c2{width:90px;height:26px;top:28%;left:-100px;animation-duration:52s;animation-delay:-20s}
+.c3{width:150px;height:40px;top:62%;left:-160px;animation-duration:64s;animation-delay:-35s}
+@keyframes drift{to{transform:translateX(calc(100vw + 320px))}}
+
+.app{max-width:440px;margin:0 auto;padding:20px 18px 32px;position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--deep);letter-spacing:.5px}
+.logo .mark{width:36px;height:36px;border-radius:11px;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:18px;box-shadow:0 4px 12px rgba(42,127,189,.3)}
+.logo small{display:block;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:2px}
+.flight{font-size:12px;color:var(--muted);text-align:right;line-height:1.4}
+.flight b{color:var(--deep);font-size:14px}
+.progress{height:6px;background:rgba(255,255,255,.9);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--deep));transition:width .5s ease}
+.steplabel{font-size:12px;color:var(--muted);margin:7px 0 16px;display:flex;justify-content:space-between}
+
+.screen{display:none}
+.screen.active{display:block;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{text-align:center;background:var(--card);border-radius:22px;padding:24px 20px;box-shadow:0 12px 32px rgba(42,127,189,.13)}
+h1{font-size:25px;line-height:1.3;margin-bottom:8px}
+h2{font-size:20px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:16px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--deep);background:var(--sky2);padding:4px 10px;border-radius:99px;margin-bottom:12px}
+
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;font-family:inherit;
+  background:var(--deep);color:#fff;cursor:pointer;margin-top:18px;transition:transform .1s,opacity .2s;box-shadow:0 6px 16px rgba(42,127,189,.28)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;box-shadow:none}
+.btn.ghost{background:var(--sky2);color:var(--deep);box-shadow:none}
+
+/* 欢迎页 */
+.hero{text-align:center;padding:10px 0 4px}
+.hero .plane{font-size:40px;display:inline-block;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+.route{display:flex;align-items:center;justify-content:space-between;margin:18px 0 6px;padding:14px 16px;background:var(--sky);border-radius:16px}
+.route .code{font-size:26px;font-weight:800;color:var(--deep)}
+.route .city{font-size:11px;color:var(--muted)}
+.route .line{flex:1;margin:0 12px;border-top:2px dashed var(--blue);position:relative}
+.route .line::after{content:"✈";position:absolute;left:50%;top:-13px;transform:translateX(-50%);color:var(--deep);font-size:16px}
+
+/* 问答 */
+.qcount{font-size:12px;color:var(--muted);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:center;border:2px solid var(--sky2);background:#fff;border-radius:14px;padding:14px 16px;margin-top:10px;
+  font-size:15px;font-family:inherit;color:var(--ink);cursor:pointer;transition:all .2s}
+.opt:active{transform:scale(.98)}
+.opt.right{border-color:var(--ok);background:#eafaf2}
+.opt.wrong{border-color:var(--bad);background:#fdeeee;animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* 安检 */
+.suitcase{margin:6px 0 14px;border:3px solid var(--deep);border-radius:18px;padding:14px 12px 12px;min-height:92px;background:var(--sky);position:relative}
+.suitcase::before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:56px;height:12px;border:3px solid var(--deep);border-bottom:0;border-radius:10px 10px 0 0;background:transparent}
+.suitcase .label{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.packed{justify-content:center}
+.packed{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;justify-content:center}
+.packed span{font-size:26px;animation:pop .35s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.item{border:0;background:#fff;border:2px solid var(--sky2);border-radius:14px;padding:10px 4px;cursor:pointer;font-family:inherit;color:var(--ink);transition:all .2s}
+.item .e{font-size:28px;display:block}
+.item .n{font-size:11px;margin-top:3px;display:block}
+.item.gone{opacity:0;transform:scale(.4);pointer-events:none}
+.item.no{animation:shake .4s;border-color:var(--bad)}
+
+/* 选座 */
+.plane-body{background:var(--sky);border-radius:60px 60px 18px 18px;padding:34px 18px 16px;margin:6px 0 4px}
+.cockpit{text-align:center;font-size:11px;color:var(--muted);margin:-18px 0 14px}
+.row{display:grid;grid-template-columns:28px 1fr 1fr 18px 1fr 1fr;gap:8px;align-items:center;margin-bottom:9px}
+.row .rn{font-size:12px;color:var(--muted);text-align:center}
+.seat{height:44px;border-radius:10px 10px 6px 6px;border:0;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s}
+.seat.sold{background:#cfdbe5;color:#8ea4b7}
+.seat.her{background:#ffd6e3;color:#c2456f;font-size:16px}
+.seat.free{background:#fff;color:var(--deep);border:2px dashed var(--mid);animation:glow 1.6s infinite}
+.seat.picked{background:var(--deep);color:#fff;border:0;animation:none}
+@keyframes glow{50%{box-shadow:0 0 0 5px rgba(85,173,224,.25)}}
+.legend{display:flex;gap:14px;justify-content:center;font-size:11px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* 偏好 */
+.prefs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pref{border:2px solid var(--sky2);background:#fff;border-radius:16px;padding:16px 8px;font-family:inherit;color:var(--ink);cursor:pointer;transition:all .2s}
+.pref .e{font-size:34px;display:block;margin-bottom:4px}
+.pref .n{font-size:14px;font-weight:700}
+.pref .d{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.pref.on{border-color:var(--deep);background:var(--sky);transform:scale(1.03)}
+
+/* 密码 */
+.slots{display:flex;gap:8px;justify-content:center;margin:8px 0 6px}
+.slots span{width:46px;height:56px;border-radius:12px;background:var(--sky);border:2px solid var(--sky2);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--deep);text-transform:uppercase;transition:all .2s}
+.slots span.fill{border-color:var(--mid);background:#fff}
+.slots.bad span{border-color:var(--bad);animation:shake .4s}
+.slots.good span{border-color:var(--ok);background:#eafaf2;color:var(--ok)}
+.pwinput{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.6}
+
+/* 刮刮乐 */
+.scratch{position:relative;border-radius:18px;overflow:hidden;margin:6px 0 4px;height:190px;user-select:none}
+.scratch .reveal{position:absolute;inset:0;background:linear-gradient(135deg,var(--deep),var(--mid));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px}
+.scratch .reveal .k{font-size:12px;letter-spacing:3px;opacity:.85}
+.scratch .reveal .city{font-size:34px;font-weight:800;margin:6px 0 2px}
+.scratch .reveal .code{font-size:14px;letter-spacing:4px;opacity:.9}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .6s}
+
+/* 御寒穿搭 */
+.snowbox{position:relative;height:250px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#cfe6f7,#f2f9fe);margin:4px 0 10px}
+.snowbox .temp{position:absolute;top:10px;left:12px;font-size:12px;font-weight:800;color:#fff;background:#4a8fd0;padding:4px 10px;border-radius:99px;z-index:2}
+.snowbox .flake{position:absolute;top:-12px;color:#fff;font-size:14px;animation:fall linear infinite;text-shadow:0 0 3px rgba(80,140,200,.5)}
+@keyframes fall{to{transform:translateY(270px) rotate(180deg)}}
+.kid{position:absolute;left:50%;bottom:6px;width:190px;height:220px;transform:translateX(-50%)}
+.kid.cold{animation:shiver .14s infinite}
+@keyframes shiver{0%,100%{transform:translateX(-50%)}50%{transform:translateX(calc(-50% + 2px))}}
+.kid .wear{display:none;transform-box:fill-box;transform-origin:center}
+.kid .wear.on{display:inline;animation:pop .4s}
+.warm{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.warm .bar{flex:1;height:10px;background:var(--sky);border-radius:99px;overflow:hidden}
+.warm .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8fd0f3,#f5a142,#e4572e);transition:width .4s}
+
+/* 情话 & 条约 */
+textarea{width:100%;min-height:120px;border:2px solid var(--sky2);border-radius:14px;padding:12px 14px;font-size:15px;font-family:inherit;color:var(--ink);resize:none;outline:none;line-height:1.6;text-align:left}
+textarea:focus{border-color:var(--mid)}
+.rules{text-align:left;background:var(--sky);border-radius:14px;padding:14px 14px 14px 34px;font-size:14px;line-height:1.9;margin-bottom:14px}
+.sigbox{position:relative;height:150px;border:2px dashed var(--mid);border-radius:14px;background:#fff}
+.sigbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.sigph{position:absolute;inset:0;display:grid;place-items:center;color:#adc1d3;pointer-events:none;font-size:14px}
+.btnrow{display:flex;gap:10px}.btnrow .btn{flex:1}.btnrow .btn.ghost{flex:.6}
+.sigshow,.loveshow{margin-top:14px;padding-top:12px;border-top:1px dashed var(--sky2)}
+.sigshow img{display:block;max-width:100%;height:80px;margin:6px auto 0;object-fit:contain}
+.loveshow p{font-size:15px;line-height:1.7;margin-top:6px;white-space:pre-line;text-align:center}
+
+/* 起飞 */
+.runway{height:150px;border-radius:18px;background:linear-gradient(180deg,#bfe4f8,#eaf6fd);position:relative;overflow:hidden;margin:6px 0 6px}
+.runway::after{content:"";position:absolute;left:0;right:0;bottom:22px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 40px)}
+.runway .ground{position:absolute;left:0;right:0;bottom:0;height:26px;background:#9bb7cc}
+.runway .jet{position:absolute;left:12%;bottom:26px;font-size:46px;transition:transform .1s linear}
+.runway .jet.fly{animation:fly 1.8s ease-in forwards}
+@keyframes fly{0%{transform:translate(0,0) rotate(0)}40%{transform:translate(120px,-10px) rotate(-12deg)}100%{transform:translate(420px,-200px) rotate(-25deg) scale(.6)}}
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.hold .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.28)}
+.hold span{position:relative}
+
+/* 登机牌 */
+.bp{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 36px rgba(31,79,140,.2);color:#1c2733}
+.bp .k{font-size:9.5px;color:#6b7686;letter-spacing:.6px;font-weight:600;text-transform:uppercase}
+.bp .v{font-size:15px;font-weight:800;margin-top:3px;letter-spacing:.3px}
+.bp-head{background:#2160a9;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.bp-brand{display:flex;align-items:center;gap:10px}
+.bp-logo{width:36px;height:36px;border-radius:50%;background:#fff;color:#2160a9;display:grid;place-items:center;font-size:17px;transform:rotate(-30deg)}
+.bp-air{font-size:19px;font-weight:800;letter-spacing:2px;line-height:1.1}
+.bp-airen,.bp-title small{font-size:8.5px;letter-spacing:2.4px;font-weight:700;opacity:.9;display:block}
+.bp-title{text-align:right;font-size:15px;font-weight:800;letter-spacing:3px;line-height:1.2}
+.bp-main{padding:16px 16px 14px}
+.bp-row2{display:flex;justify-content:space-between;gap:10px}
+.bp-row2 .big{font-size:17px}
+.bp-route{display:flex;align-items:center;margin:16px 0 4px}
+.bp-route .iata{font-size:40px;font-weight:800;letter-spacing:1px;line-height:1}
+.bp-route .dash{flex:1;margin:0 10px;border-top:2px dashed #b9c4d2;position:relative;height:0}
+.bp-route .dash svg{position:absolute;left:50%;top:-10px;transform:translateX(-50%);background:#fff;padding:0 4px;box-sizing:content-box}
+.bp-cities{display:flex;justify-content:space-between;font-size:11.5px;color:#4d5868;margin-bottom:16px}
+.bp-grid4{display:grid;grid-template-columns:1.2fr 1.1fr 1fr .8fr;gap:8px;margin-bottom:14px}
+.bp-box{background:#edf2f8;border-radius:12px;padding:14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.bp-box .v{font-size:18px}
+.bp-box .blue{color:#2160a9}
+.bp-tear{position:relative;border-top:2px dashed #c6d1de;margin:0 12px}
+.bp-tear::before,.bp-tear::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:#e9f5fd}
+.bp-tear::before{left:-24px}.bp-tear::after{right:-24px}
+.bp-stub{padding:14px 16px 16px}
+.stub-head{background:#2160a9;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;letter-spacing:2px;font-size:14px;margin-bottom:12px}
+.stub-head small{display:block;font-size:8.5px;letter-spacing:1.6px;font-weight:700;opacity:.9}
+.stub-route{display:flex;align-items:center;justify-content:space-between;margin:10px 0 12px;font-size:20px;font-weight:800}
+.stub-route span{color:#2160a9;font-weight:400}
+.bp-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 8px;margin-bottom:14px}
+.barcode{height:58px;display:flex;align-items:stretch;gap:1.5px;justify-content:center}
+.barcode i{background:#111;display:block}
+.bctext{font-size:9.5px;letter-spacing:1.5px;color:#6b7686;margin-top:6px;text-align:center}
+.bon{text-align:center;color:#2160a9;font-size:12px;font-weight:700;margin-top:8px;letter-spacing:2px}
+.extra{margin-top:14px;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 22px rgba(42,127,189,.1)}
+.extra .ttl{font-size:11px;color:var(--muted);letter-spacing:1px;text-align:center}
+.extra .meta{display:flex;justify-content:space-around;margin-top:12px;font-size:13px;text-align:center}
+.extra .meta b{display:block;font-size:14px;margin-top:2px}
+.countdown{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.countdown div{background:var(--sky);border-radius:12px;padding:8px 0;width:62px;text-align:center}
+.countdown b{display:block;font-size:22px;color:var(--deep)}
+.countdown small{font-size:10px;color:var(--muted)}
+.letter{margin-top:16px;background:#fffaf0;border:1px solid #f3e2bf;border-radius:16px;padding:16px;font-size:14px;line-height:1.8;white-space:pre-line;color:#5b4a2c}
+.restart{display:block;text-align:center;margin-top:16px;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer;background:none;border:0;width:100%;font-family:inherit}
+
+.toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);box-shadow:0 12px 30px rgba(31,58,86,.3);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;
+  opacity:0;transition:all .3s;z-index:50;width:max-content;max-width:min(340px,88vw);text-align:center;pointer-events:none;line-height:1.5}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.musicbtn{position:fixed;right:16px;bottom:18px;z-index:45;width:46px;height:46px;border-radius:50%;border:0;background:var(--deep);display:none;place-items:center;
+  box-shadow:0 6px 18px rgba(42,127,189,.35);cursor:pointer}
+.musicbtn.on{display:grid;animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 0 8px rgba(85,173,224,.25),0 6px 18px rgba(42,127,189,.35)}}
+.musicbtn.off{display:grid;background:var(--blue)}
+.musicbtn.off::after{content:"";position:absolute;width:26px;height:2.5px;background:#fff;border-radius:2px;transform:rotate(-45deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+</head>
+<body>
+<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+<button class="musicbtn" id="musicBtn" onclick="toggleMusic()" aria-label="音乐开关"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></button>
+
+<div class="app">
+  <div class="top">
+    <div class="logo"><div class="mark">✈</div><div><span id="airName"></span><small id="airEn"></small></div></div>
+    <div class="flight">航班<br><b id="flightNo"></b></div>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="steplabel"><span id="stepName"></span><span id="stepNum"></span></div>
+
+  <div class="stage">
+  <!-- 1 欢迎 -->
+  <section class="screen" id="s-welcome">
+    <div class="card">
+      <div class="hero"><span class="plane">✈️</span></div>
+      <span class="tag">生日特别航班</span>
+      <h1 id="welcomeTitle"></h1>
+      <p class="sub">恭喜你抽中隐藏款！<br>本次航班需要完成几项登机手续才能起飞。<span style="white-space:nowrap">准备好了吗？</span></p>
+      <div class="route">
+        <div><div class="code" id="wFrom"></div><div class="city" id="wFromCity"></div></div>
+        <div class="line"></div>
+        <div style="text-align:right"><div class="code">???</div><div class="city">神秘目的地</div></div>
+      </div>
+      <button class="btn" onclick="startMusic();go('quiz')">开始办理登机 →</button>
+    </div>
+  </section>
+
+  <!-- 2 身份验证 -->
+  <section class="screen" id="s-quiz">
+    <div class="card">
+      <span class="tag">身份验证</span>
+      <div class="qcount" id="qCount"></div>
+      <h2 id="qText"></h2>
+      <div id="qOpts"></div>
+    </div>
+  </section>
+
+  <!-- 3 安检 -->
+  <section class="screen" id="s-security">
+    <div class="card">
+      <span class="tag">行李安检</span>
+      <h2>帮行李箱装好东西</h2>
+      <p class="sub">点一下物品放进行李箱。小心，安检人员很严格 👮</p>
+      <div class="suitcase">
+        <div class="label"><span>🧳 你的行李箱</span><span id="packCount"></span></div>
+        <div class="packed" id="packed"></div>
+      </div>
+      <div class="items" id="items"></div>
+      <button class="btn" id="secNext" disabled onclick="go('seat')">通过安检 →</button>
+    </div>
+  </section>
+
+  <!-- 4 选座 -->
+  <section class="screen" id="s-seat">
+    <div class="card">
+      <span class="tag">选择座位</span>
+      <h2>请选择你的座位</h2>
+      <p class="sub">本航班座位非常抢手，请尽快选择。</p>
+      <div class="plane-body">
+        <div class="cockpit">— 机头 —</div>
+        <div id="seatmap"></div>
+      </div>
+      <div class="legend"><span><i style="background:#fff;border:1px dashed var(--mid)"></i>可选</span><span><i style="background:#cfdbe5"></i>已售</span><span><i style="background:#ffd6e3"></i>已有人</span></div>
+      <button class="btn" id="seatNext" disabled onclick="go('pref')">确认座位 →</button>
+    </div>
+  </section>
+
+  <!-- 5 偏好 -->
+  <section class="screen" id="s-pref">
+    <div class="card">
+      <span class="tag">乘客偏好</span>
+      <h2>这次旅行，你最想当……</h2>
+      <p class="sub">选好告诉机长，这趟旅程机长（我）会尽量照你的意思安排 😆</p>
+      <div class="prefs" id="prefs"></div>
+      <button class="btn" id="prefNext" disabled onclick="go('password')">下一步 →</button>
+    </div>
+  </section>
+
+  <!-- 6 登机密码 -->
+  <section class="screen" id="s-password">
+    <div class="card" onclick="document.getElementById('pw').focus()">
+      <span class="tag">登机密码</span>
+      <h2>输入登机密码</h2>
+      <p class="sub">密码就藏在其他 5 个盲盒里。全部拆完、把卡片拼起来，才能登机哦 🎁</p>
+      <div class="slots" id="slots"></div>
+      <input class="pwinput" id="pw" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="hint">点一下格子开始输入</div>
+      <button class="btn" id="pwBtn" onclick="checkPw(event)">确认登机</button>
+    </div>
+  </section>
+
+  <!-- 7 刮刮乐 -->
+  <section class="screen" id="s-scratch">
+    <div class="card">
+      <span class="tag">目的地揭晓</span>
+      <h2>我们要去哪里？</h2>
+      <p class="sub">用手指刮开下面的卡片 👇</p>
+      <div class="scratch">
+        <div class="reveal"><div class="k">DESTINATION</div><div class="city" id="destCity"></div><div class="code" id="destCode"></div></div>
+        <canvas id="scratchCv"></canvas>
+      </div>
+      <button class="btn" id="scrNext" disabled onclick="go('outfit')">准备起飞 →</button>
+    </div>
+  </section>
+
+  <!-- 御寒穿搭 -->
+  <section class="screen" id="s-outfit">
+    <div class="card">
+      <span class="tag">御寒穿搭</span>
+      <h2>新疆 12 月超级冷 🥶</h2>
+      <p class="sub">帮他穿好衣服再出发，<br>穿错的话会冻成冰棍哦！</p>
+      <div class="snowbox" id="snowbox">
+        <div class="temp">体感温度 -15°C</div>
+        <svg class="kid cold" id="kid" viewBox="0 0 200 230">
+          <g>
+            <rect x="78" y="158" width="18" height="52" rx="8" fill="#ffd9b8"/>
+            <rect x="104" y="158" width="18" height="52" rx="8" fill="#ffd9b8"/>
+            <rect x="74" y="150" width="52" height="20" rx="6" fill="#9bb7cc"/>
+            <ellipse cx="86" cy="212" rx="12" ry="6" fill="#ffd9b8"/>
+            <ellipse cx="114" cy="212" rx="12" ry="6" fill="#ffd9b8"/>
+            <rect x="50" y="100" width="16" height="50" rx="8" fill="#ffd9b8"/>
+            <rect x="134" y="100" width="16" height="50" rx="8" fill="#ffd9b8"/>
+            <rect x="64" y="94" width="72" height="62" rx="16" fill="#e7eef5"/>
+            <rect x="92" y="82" width="16" height="16" fill="#ffd9b8"/>
+            <circle cx="100" cy="58" r="32" fill="#ffd9b8"/>
+            <path d="M68 54 a32 32 0 0 1 64 0 q-6 -12 -20 -10 q-8 -6 -18 0 q-16 -4 -26 10 z" fill="#3a2a22"/>
+            <g id="faceCold">
+              <circle cx="100" cy="58" r="32" fill="#9fd3ff" opacity=".3"/>
+              <circle cx="88" cy="56" r="3.5" fill="#1f3a56"/><circle cx="112" cy="56" r="3.5" fill="#1f3a56"/>
+              <path d="M86 74 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4" fill="none" stroke="#1f3a56" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="78" cy="66" rx="6" ry="3.5" fill="#7ab8e8" opacity=".7"/><ellipse cx="122" cy="66" rx="6" ry="3.5" fill="#7ab8e8" opacity=".7"/>
+            </g>
+            <g id="faceHappy" style="display:none">
+              <path d="M83 57 q5 -7 10 0" fill="none" stroke="#1f3a56" stroke-width="3" stroke-linecap="round"/>
+              <path d="M107 57 q5 -7 10 0" fill="none" stroke="#1f3a56" stroke-width="3" stroke-linecap="round"/>
+              <path d="M88 68 q12 12 24 0" fill="#c2456f" stroke="#1f3a56" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse cx="78" cy="66" rx="6" ry="3.5" fill="#ff9fb8"/><ellipse cx="122" cy="66" rx="6" ry="3.5" fill="#ff9fb8"/>
+            </g>
+          </g>
+          <g id="w-boots" class="wear">
+            <path d="M74 186 h24 v22 q0 8 -8 8 h-22 q-6 0 -6 -6 q0 -6 6 -8 h6 z" fill="#8a5a3b"/>
+            <path d="M102 186 h24 v14 h6 q6 2 6 8 q0 6 -6 6 h-22 q-8 0 -8 -8 z" fill="#8a5a3b"/>
+            <rect x="72" y="184" width="28" height="7" rx="3.5" fill="#f3ead9"/><rect x="100" y="184" width="28" height="7" rx="3.5" fill="#f3ead9"/>
+          </g>
+          <g id="w-coat" class="wear">
+            <rect x="44" y="96" width="24" height="60" rx="11" fill="#2a7fbd"/>
+            <rect x="132" y="96" width="24" height="60" rx="11" fill="#2a7fbd"/>
+            <rect x="58" y="90" width="84" height="80" rx="20" fill="#2a7fbd"/>
+            <path d="M62 112 h76 M60 132 h80 M60 152 h80" stroke="#1e6aa3" stroke-width="3"/>
+            <line x1="100" y1="92" x2="100" y2="168" stroke="#e8f3fb" stroke-width="3"/>
+          </g>
+          <g id="w-gloves" class="wear">
+            <ellipse cx="56" cy="158" rx="11" ry="12" fill="#e4572e"/><ellipse cx="66" cy="152" rx="4" ry="6" fill="#e4572e"/>
+            <ellipse cx="144" cy="158" rx="11" ry="12" fill="#e4572e"/><ellipse cx="134" cy="152" rx="4" ry="6" fill="#e4572e"/>
+            <rect x="45" y="146" width="22" height="5" rx="2.5" fill="#fff"/><rect x="133" y="146" width="22" height="5" rx="2.5" fill="#fff"/>
+          </g>
+          <g id="w-scarf" class="wear">
+            <rect x="78" y="82" width="44" height="16" rx="8" fill="#e4572e"/>
+            <rect x="104" y="90" width="13" height="38" rx="5" fill="#e4572e"/>
+            <path d="M104 106 h13 M104 116 h13" stroke="#fff" stroke-width="3"/>
+          </g>
+          <g id="w-hat" class="wear">
+            <path d="M68 46 a32 30 0 0 1 64 0 z" fill="#f5b942"/>
+            <rect x="64" y="40" width="72" height="13" rx="6.5" fill="#e09a22"/>
+            <circle cx="100" cy="16" r="8" fill="#fff"/>
+          </g>
+        </svg>
+      </div>
+      <div class="warm"><span>保暖程度</span><div class="bar"><i id="warmBar"></i></div><span id="warmTxt">0 / 5</span></div>
+      <div class="items" id="outfitItems"></div>
+      <button class="btn" id="outNext" disabled onclick="go('love')">穿好了，出发 →</button>
+    </div>
+  </section>
+
+  <!-- 情话 -->
+  <section class="screen" id="s-love">
+    <div class="card">
+      <span class="tag">机长留言</span>
+      <h2>对机长说一句情话 💌</h2>
+      <p class="sub">写一句话给机长（我），至少 20 个字。<br>最后按"回复机长"，这句话就会送到我手上。</p>
+      <textarea id="loveTxt" maxlength="120" placeholder="在这里写你想说的话…"></textarea>
+      <div class="hint" id="loveCount">至少 20 个字</div>
+      <button class="btn" id="loveNext" disabled onclick="saveLove()">写好了 →</button>
+    </div>
+  </section>
+
+  <!-- 旅行条约 -->
+  <section class="screen" id="s-treaty">
+    <div class="card">
+      <span class="tag">旅行条约</span>
+      <h2>《旅行条约》</h2>
+      <p class="sub">登机前请仔细阅读并签名，<br>签了就不能反悔哦 ✍️</p>
+      <ol class="rules" id="rules"></ol>
+      <div class="sigbox"><canvas id="sigCv"></canvas><div class="sigph" id="sigPh">请用手指在这里签名</div></div>
+      <div class="btnrow"><button class="btn ghost" onclick="clearSig()">重签</button><button class="btn" id="sigNext" disabled onclick="saveSig()">同意并签署</button></div>
+    </div>
+  </section>
+
+  <!-- 8 起飞 -->
+  <section class="screen" id="s-takeoff">
+    <div class="card">
+      <span class="tag">起飞</span>
+      <h2>机长准备好了</h2>
+      <p class="sub">按住下面的按钮不放，让飞机起飞 ✈️</p>
+      <div class="runway"><div class="ground"></div><div class="jet" id="jet">🛫</div></div>
+      <button class="btn hold" id="holdBtn"><div class="fill" id="holdFill"></div><span id="holdTxt">按住起飞</span></button>
+    </div>
+  </section>
+
+  <!-- 9 登机牌 -->
+  <section class="screen" id="s-pass">
+    <div class="bp">
+      <div class="bp-head">
+        <div class="bp-brand"><div class="bp-logo">✈</div><div><div class="bp-air" id="pAir"></div><span class="bp-airen" id="pAirEn"></span></div></div>
+        <div class="bp-title">登机牌<small>BOARDING PASS</small></div>
+      </div>
+      <div class="bp-main">
+        <div class="bp-row2">
+          <div><div class="k">旅客姓名 Name of Passenger</div><div class="v big" id="pName"></div></div>
+          <div style="text-align:right"><div class="k">电子客票号 E-Ticket</div><div class="v" id="pTicket"></div></div>
+        </div>
+        <div class="bp-route"><div class="iata" id="pFrom"></div><div class="dash"><svg width="22" height="16" viewBox="0 0 22 16"><path d="M2 2 L20 8 L2 14 L6 8 Z" fill="none" stroke="#2160a9" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div class="iata" id="pTo"></div></div>
+        <div class="bp-cities"><span id="pFromFull"></span><span id="pToFull" style="text-align:right"></span></div>
+        <div class="bp-grid4">
+          <div><div class="k">航班 Flight</div><div class="v" id="pFlight"></div></div>
+          <div><div class="k">日期 Date</div><div class="v" id="pDate"></div></div>
+          <div><div class="k">舱位 Class</div><div class="v" id="pClass"></div></div>
+          <div><div class="k">座位号 Seat</div><div class="v" id="pSeat"></div></div>
+        </div>
+        <div class="bp-box">
+          <div><div class="k">登机时间 Boarding</div><div class="v blue" id="pBoard"></div></div>
+          <div><div class="k">登机口 Gate</div><div class="v" id="pGate"></div></div>
+          <div><div class="k">登机口关闭 Closes</div><div class="v" id="pClose"></div></div>
+          <div><div class="k">登机组 Group</div><div class="v" id="pGroup"></div></div>
+        </div>
+      </div>
+      <div class="bp-tear"></div>
+      <div class="bp-stub">
+        <div class="stub-head"><span id="sAir"></span><small>登机联 · PASSENGER STUB</small></div>
+        <div class="k">旅客 Name</div><div class="v" id="sName"></div>
+        <div class="stub-route"><span style="color:#1c2733;font-weight:800" id="sFrom"></span><span>→</span><span style="color:#1c2733;font-weight:800" id="sTo"></span></div>
+        <div class="bp-grid3">
+          <div><div class="k">航班</div><div class="v" id="sFlight"></div></div>
+          <div><div class="k">日期</div><div class="v" id="sDate"></div></div>
+          <div><div class="k">座位</div><div class="v" id="sSeat"></div></div>
+          <div><div class="k">登机口</div><div class="v" id="sGate"></div></div>
+          <div><div class="k">登机</div><div class="v" id="sBoard"></div></div>
+          <div><div class="k">序号 Seq</div><div class="v" id="sSeq"></div></div>
+        </div>
+        <div class="barcode" id="barcode"></div>
+        <div class="bctext" id="bctext"></div>
+        <div class="bon">祝您旅途愉快</div>
+      </div>
+    </div>
+    <div class="extra">
+      <div class="ttl">距离起飞还有</div>
+      <div class="countdown" id="countdown"></div>
+      <div class="meta">
+        <div>同行旅客<b id="pComp"></b></div>
+        <div>乘客偏好<b id="pPref"></b></div>
+      </div>
+      <div class="loveshow" id="loveWrap"><div class="ttl">乘客留言</div><p id="loveShow"></p></div>
+      <div class="sigshow" id="sigWrap"><div class="ttl">乘客签名 · 已同意《旅行条约》</div><img id="sigImg" alt="签名"></div>
+    </div>
+    <div class="letter" id="letter"></div>
+    <a class="btn" id="waBtn" target="_blank" style="text-align:center;text-decoration:none">💬 回复机长</a>
+    <button class="restart" onclick="location.reload()">重新办理登机</button>
+  </section>
+  </div>
+</div>
+
+<script>
+/* ===========================================================
+   ✏️ 只需要改这里：把内容换成你们自己的
+   =========================================================== */
+const CONFIG = {
+  airline:   "川毅航空",
+  airlineEn: "CHUANYI AIRLINES",
+  flightNo:  "MCY1222",
+  passenger: "莫川毅",            // 他的名字
+  companion: "Xin Pei",           // 你的名字
+  fromCode:  "PEN",  fromCity: "槟城",
+  toCode:    "URC",  toCity:   "新疆",
+  departISO: "2027-12-22T08:00:00+08:00",          // 出发时间（倒数用）
+  departText:"2027年12月22日 08:00",
+  gate:      "B7",
+  seat:      "12A",   // 他的座位
+  herSeat:   "12B",   // 你的座位
+  // ---- 登机牌资料（和实体机票一致）----
+  passName:  "MOK/CHUAN YI",
+  eticket:   "KEEPSAKE-2212",
+  fromFull:  "槟城 Penang",
+  toFull:    "乌鲁木齐 Ürümqi, 新疆",
+  dateCode:  "22DEC27",
+  cabin:     "F 头等舱",
+  boarding:  "08:00",
+  closes:    "08:45",
+  group:     "3",
+  seq:       "047",
+  password:  "xp022",
+  whatsapp:  "60184661801",
+  // 背景音乐：留空 = 播放网站自带的新疆风音乐
+  // 想换成自己的歌：把 MP3 放进 repo（例如 music.mp3），然后写 music: "music.mp3"
+  music:     "",      // 你的 WhatsApp 号码，例如 "60123456789"；留空就不显示按钮
+
+  // 身份验证问题：answer 是正确选项的位置（从 0 开始数）
+  questions: [
+    { q: "我最喜欢吃的食物是？", options: ["肯德基鸡块", "炸鱼薯条", "意大利面"], answer: 2 },
+    { q: "女朋友生气的时候，你应该说什么？", options: ["你又怎么了？", "随便你", "是我错了，我请你吃意大利面"], answer: 2 },
+  ],
+
+  // 《旅行条约》内容
+  rules: [
+    "每天都要牵手，不准放开 🤝",
+    "拍照要帮女朋友拍好看，拍到满意为止 📸",
+    "女朋友冷的时候，外套要借她穿 🧥",
+    "吃东西要先给女朋友试第一口 🍢",
+    "女朋友看上的东西，要假装是自己想买的 🛍️",
+  ],
+
+  // 最后的生日信（可以换行）
+  letter:
+`生日快乐 🎂
+
+谢谢你一直陪在我身边。
+这一次，换我带你去看新的风景。
+
+座位已经帮你选好了，就在我旁边。
+以后的每一趟旅程，也都一样。
+
+—— 你的机长 Xin Pei ✈️`
+};
+/* =========================================================== */
+
+const WRONG = [
+  "机长很失望，请重新回答 😤",
+  "答错了！你确定你是本人吗？🤨",
+  "系统检测到可疑乘客，请再想一想 🚨",
+  "这题都错…今晚要罚你洗碗 🍽️",
+  "再给你一次机会，好好想想 😌",
+];
+const ITEMS = [
+  { e:"🛂", n:"护照",   ok:true },
+  { e:"👩", n:"女朋友", ok:true },
+  { e:"📷", n:"相机",   ok:true },
+  { e:"🔌", n:"充电器", ok:true },
+  { e:"😊", n:"好心情", ok:true },
+  { e:"🧥", n:"羽绒外套", ok:true },
+  { e:"🧤", n:"手套",   ok:true },
+  { e:"🧦", n:"臭袜子", ok:false, msg:"安检：气味超标，没收！🧦" },
+  { e:"💻", n:"工作电脑", ok:false, msg:"度假不准工作！电脑没收 💻" },
+  { e:"😤", n:"坏脾气", ok:false, msg:"坏脾气不准登机，请留在家里 😤" },
+  { e:"🥿", n:"拖鞋",   ok:false, msg:"新疆12月零下几度，穿拖鞋会冻坏脚趾的 🥶" },
+  { e:"🎮", n:"游戏机", ok:false, msg:"旅途中只准看风景和女朋友 🎮❌" },
+];
+const PREFS = [
+  { e:"🍜", n:"吃货",   d:"负责吃遍全城" },
+  { e:"😴", n:"睡神",   d:"睡到自然醒" },
+  { e:"📸", n:"摄影师", d:"帮女朋友拍美照" },
+  { e:"🛍️", n:"购物狂", d:"买买买" },
+];
+const STEPS = [
+  ["welcome","欢迎登机"],["quiz","身份验证"],["security","行李安检"],["seat","选择座位"],
+  ["pref","乘客偏好"],["password","登机密码"],["scratch","目的地揭晓"],["outfit","御寒穿搭"],["love","机长留言"],["treaty","旅行条约"],["takeoff","起飞"],["pass","登机牌"]
+];
+
+const $ = id => document.getElementById(id);
+const state = { q:0, packed:0, pref:null };
+
+/* ---------- 通用 ---------- */
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200); }
+let actx;
+function ding(high){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = actx.currentTime, notes = high ? [1047,1319] : [880,660];
+    notes.forEach((f,i)=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type="sine"; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t+i*.22);
+      g.gain.linearRampToValueAtTime(.16,t+i*.22+.02);
+      g.gain.exponentialRampToValueAtTime(.001,t+i*.22+.6);
+      o.connect(g); g.connect(actx.destination); o.start(t+i*.22); o.stop(t+i*.22+.65);
+    });
+  }catch(e){}
+}
+function buzz(p){ if(navigator.vibrate) navigator.vibrate(p); }
+
+function go(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $("s-"+name).classList.add("active");
+  const i = STEPS.findIndex(s=>s[0]===name);
+  $("bar").style.width = (i/(STEPS.length-1)*100)+"%";
+  $("stepName").textContent = STEPS[i][1];
+  $("stepNum").textContent = (i+1)+" / "+STEPS.length;
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(name!=="welcome") ding();
+  ({quiz:renderQ, security:renderSec, seat:renderSeats, pref:renderPrefs, password:initPw, scratch:initScratch, outfit:renderOutfit, love:initLove, treaty:initTreaty, takeoff:initHold, pass:renderPass}[name]||(()=>{}))();
+}
+
+/* ---------- 欢迎 ---------- */
+$("airName").textContent = CONFIG.airline;
+$("airEn").textContent = CONFIG.airlineEn;
+$("flightNo").textContent = CONFIG.flightNo;
+$("welcomeTitle").textContent = CONFIG.passenger + "，生日快乐！";
+$("wFrom").textContent = CONFIG.fromCode;
+$("wFromCity").textContent = CONFIG.fromCity;
+
+/* ---------- 问答 ---------- */
+function renderQ(){
+  const qs = CONFIG.questions, cur = qs[state.q];
+  $("qCount").textContent = `问题 ${state.q+1} / ${qs.length}`;
+  $("qText").textContent = cur.q;
+  const box = $("qOpts"); box.innerHTML="";
+  let locked=false;
+  cur.options.forEach((o,i)=>{
+    const b=document.createElement("button"); b.className="opt"; b.textContent=o;
+    b.onclick=()=>{
+      if(locked) return;
+      if(i===cur.answer){
+        locked=true; b.classList.add("right"); ding(true); confetti(40);
+        setTimeout(()=>{ state.q++; if(state.q<qs.length) renderQ(); else { toast("身份验证成功 ✅"); go("security"); } },800);
+      }else{
+        b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong"); buzz(120);
+        toast(WRONG[Math.floor(Math.random()*WRONG.length)]);
+      }
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- 安检 ---------- */
+function renderSec(){
+  const need = ITEMS.filter(x=>x.ok).length;
+  state.packed=0; $("packed").innerHTML=""; $("secNext").disabled=true;
+  $("packCount").textContent = `0 / ${need}`;
+  const box=$("items"); box.innerHTML="";
+  [...ITEMS].sort(()=>Math.random()-.5).forEach(it=>{
+    const b=document.createElement("button"); b.className="item";
+    b.innerHTML=`<span class="e">${it.e}</span><span class="n">${it.n}</span>`;
+    b.onclick=()=>{
+      if(it.ok){
+        b.classList.add("gone");
+        const s=document.createElement("span"); s.textContent=it.e; $("packed").appendChild(s);
+        state.packed++; $("packCount").textContent=`${state.packed} / ${need}`;
+        if(it.n==="女朋友") toast("最重要的行李已装好 💕");
+        if(state.packed===need){ $("secNext").disabled=false; ding(true); toast("行李安检通过 ✅"); }
+      }else{
+        b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); buzz([80,60,80]);
+        toast(it.msg);
+        setTimeout(()=>b.classList.add("gone"),450);
+      }
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- 选座 ---------- */
+function renderSeats(){
+  const rowNum = parseInt(CONFIG.seat)||22;
+  const rows=[rowNum-2,rowNum-1,rowNum,rowNum+1,rowNum+2], cols=["A","B","C","D"];
+  const map=$("seatmap"); map.innerHTML="";
+  rows.forEach(r=>{
+    const row=document.createElement("div"); row.className="row";
+    row.innerHTML=`<div class="rn">${r}</div>`;
+    cols.forEach((c,ci)=>{
+      if(ci===2){ const g=document.createElement("div"); row.appendChild(g); }
+      const id=r+c, b=document.createElement("button"); b.className="seat";
+      if(id===CONFIG.seat){ b.classList.add("free"); b.textContent=id;
+        b.onclick=()=>{ document.querySelectorAll(".seat.picked").forEach(x=>x.classList.remove("picked")); b.classList.add("picked"); b.textContent="✓ "+id; $("seatNext").disabled=false; ding(true); toast("好眼光！这是全机最好的位置 😘"); };
+      }else if(id===CONFIG.herSeat){ b.classList.add("her"); b.textContent="💗";
+        b.onclick=()=>toast(`这个位置已经有人了，是你的女朋友 ${CONFIG.companion} 💗`);
+      }else{ b.classList.add("sold"); b.textContent="已售";
+        b.onclick=()=>{ buzz(60); toast(["已售完（其实是不想让你坐别处）","这里不行，你的位置在女朋友旁边 😌","抱歉，此座位只卖给单身人士 🙅"][Math.floor(Math.random()*3)]); };
+      }
+      row.appendChild(b);
+    });
+    map.appendChild(row);
+  });
+}
+
+/* ---------- 偏好 ---------- */
+function renderPrefs(){
+  const box=$("prefs"); box.innerHTML="";
+  PREFS.forEach(p=>{
+    const b=document.createElement("button"); b.className="pref";
+    b.innerHTML=`<span class="e">${p.e}</span><span class="n">${p.n}</span><span class="d">${p.d}</span>`;
+    b.onclick=()=>{ document.querySelectorAll(".pref").forEach(x=>x.classList.remove("on")); b.classList.add("on"); state.pref=p; $("prefNext").disabled=false; ding(); };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- 密码 ---------- */
+function initPw(){
+  const len=CONFIG.password.length, slots=$("slots"), pw=$("pw");
+  slots.innerHTML=""; for(let i=0;i<len;i++) slots.appendChild(document.createElement("span"));
+  pw.value=""; pw.maxLength=len;
+  pw.oninput=()=>{ slots.className="slots"; [...slots.children].forEach((s,i)=>{ s.textContent=pw.value[i]||""; s.classList.toggle("fill",!!pw.value[i]); }); };
+  pw.onkeydown=e=>{ if(e.key==="Enter") checkPw(e); };
+  setTimeout(()=>pw.focus(),400);
+}
+function checkPw(e){
+  if(e) e.stopPropagation();
+  const pw=$("pw"), slots=$("slots");
+  if(pw.value.trim().toLowerCase()===CONFIG.password.toLowerCase()){
+    slots.className="slots good"; pw.blur(); ding(true); confetti(60); toast("密码正确，欢迎登机 🎉");
+    setTimeout(()=>go("scratch"),1000);
+  }else{
+    slots.className="slots"; void slots.offsetWidth; slots.className="slots bad"; buzz(150);
+    toast(pw.value.length<CONFIG.password.length ? "密码还没输入完整哦" : "密码错误！是不是还有盲盒没拆？🎁");
+  }
+}
+
+/* ---------- 刮刮乐 ---------- */
+function initScratch(){
+  $("destCity").textContent=CONFIG.toCity; $("destCode").textContent=CONFIG.toCode+" · "+CONFIG.departText;
+  const cv=$("scratchCv"), ctx=cv.getContext("2d"), dpr=window.devicePixelRatio||1;
+  cv.style.opacity=1; cv.style.pointerEvents="auto";
+  requestAnimationFrame(()=>{
+    const r=cv.getBoundingClientRect(); cv.width=r.width*dpr; cv.height=r.height*dpr; ctx.scale(dpr,dpr);
+    const g=ctx.createLinearGradient(0,0,r.width,r.height); g.addColorStop(0,"#c7d3dd"); g.addColorStop(.5,"#e9eef2"); g.addColorStop(1,"#b9c7d3");
+    ctx.fillStyle=g; ctx.fillRect(0,0,r.width,r.height);
+    ctx.fillStyle="#7a91a5"; ctx.font="bold 18px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("✈  刮开揭晓目的地  ✈", r.width/2, r.height/2+6);
+    ctx.globalCompositeOperation="destination-out";
+    let down=false, last=null, n=0, done=false;
+    const pos=e=>{ const b=cv.getBoundingClientRect(); return {x:e.clientX-b.left,y:e.clientY-b.top}; };
+    const draw=p=>{ ctx.lineWidth=36; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo((last||p).x,(last||p).y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; if(++n%12===0) check(); };
+    const check=()=>{
+      if(done) return;
+      const d=ctx.getImageData(0,0,cv.width,cv.height).data; let clear=0, tot=0;
+      for(let i=3;i<d.length;i+=64){ tot++; if(d[i]===0) clear++; }
+      if(clear/tot>.5){ done=true; cv.style.opacity=0; cv.style.pointerEvents="none"; $("scrNext").disabled=false; ding(true); confetti(120); buzz([100,50,100]); toast("目的地揭晓 🎉"); }
+    };
+    cv.onpointerdown=e=>{ down=true; last=null; cv.setPointerCapture(e.pointerId); draw(pos(e)); };
+    cv.onpointermove=e=>{ if(down) draw(pos(e)); };
+    cv.onpointerup=cv.onpointercancel=()=>{ down=false; last=null; check(); };
+  });
+}
+
+/* ---------- 御寒穿搭 ---------- */
+const OUTFIT=[
+  { k:"coat",  e:"🧥", n:"羽绒外套", ok:true, msg:"暖和多了 🧥" },
+  { k:"scarf", e:"🧣", n:"围巾",     ok:true, msg:"脖子不冷了 🧣" },
+  { k:"hat",   e:"🧶", n:"毛帽",     ok:true, msg:"耳朵保住了 🧶" },
+  { k:"boots", e:"🥾", n:"雪靴",     ok:true, msg:"可以踩雪了 🥾" },
+  { k:"gloves",e:"🧤", n:"手套",     ok:true, msg:"手不会冻僵了 🧤" },
+  { e:"🩳", n:"短裤", ok:false, msg:"零下 15 度！你想冻成冰棍吗？🥶" },
+  { e:"🎽", n:"背心", ok:false, msg:"穿背心去新疆？鼻涕会结冰的 🤧" },
+  { e:"🥿", n:"拖鞋", ok:false, msg:"拖鞋踩雪地，脚趾会跟你说再见 ❄️" },
+];
+function renderOutfit(){
+  const kid=$("kid"); kid.classList.add("cold");
+  $("faceCold").style.display=""; $("faceHappy").style.display="none";
+  ["coat","scarf","hat","boots","gloves"].forEach(k=>$("w-"+k).classList.remove("on"));
+  $("outNext").disabled=true; $("warmBar").style.width="0"; const NEED=OUTFIT.filter(x=>x.ok).length; $("warmTxt").textContent="0 / "+NEED;
+  const sb=$("snowbox"); sb.querySelectorAll(".flake").forEach(f=>f.remove());
+  for(let i=0;i<14;i++){ const f=document.createElement("span"); f.className="flake"; f.textContent="❄";
+    f.style.left=Math.random()*100+"%"; f.style.fontSize=(9+Math.random()*10)+"px";
+    f.style.animationDuration=(3+Math.random()*4)+"s"; f.style.animationDelay=(-Math.random()*6)+"s"; sb.appendChild(f); }
+  let worn=0; const box=$("outfitItems"); box.innerHTML="";
+  [...OUTFIT].sort(()=>Math.random()-.5).forEach(it=>{
+    const b=document.createElement("button"); b.className="item";
+    b.innerHTML=`<span class="e">${it.e}</span><span class="n">${it.n}</span>`;
+    b.onclick=()=>{
+      if(it.ok){
+        b.classList.add("gone"); $("w-"+it.k).classList.add("on"); worn++; ding();
+        $("warmBar").style.width=(worn/NEED*100)+"%"; $("warmTxt").textContent=worn+" / "+NEED;
+        if(worn===NEED){
+          kid.classList.remove("cold"); $("faceCold").style.display="none"; $("faceHappy").style.display="";
+          $("outNext").disabled=false; ding(true); confetti(80); buzz([60,40,60]); toast("穿好了！暖呼呼的出发啦 😊");
+        }else toast(it.msg);
+      }else{
+        b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); buzz([80,60,80]);
+        toast(it.msg); setTimeout(()=>b.classList.add("gone"),450);
+      }
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- 情话 ---------- */
+function initLove(){
+  const t=$("loveTxt"); t.value=state.love||"";
+  const MIN=20;
+  const upd=()=>{ const n=t.value.trim().length; $("loveCount").textContent = n<MIN ? `还差 ${MIN-n} 个字（至少 ${MIN} 个字）` : `${n} / 120 ✓`; $("loveNext").disabled = n<MIN; };
+  t.oninput=upd; upd(); setTimeout(()=>t.focus(),400);
+}
+function saveLove(){
+  state.love=$("loveTxt").value.trim(); $("loveTxt").blur();
+  ding(true); confetti(40); toast("留言已保存，起飞后送给机长 💌");
+  setTimeout(()=>go("treaty"),1000);
+}
+
+/* ---------- 旅行条约 ---------- */
+let sigPts=0;
+function initTreaty(){
+  const ol=$("rules"); ol.innerHTML="";
+  CONFIG.rules.forEach(r=>{ const li=document.createElement("li"); li.textContent=r; ol.appendChild(li); });
+  const cv=$("sigCv"), ctx=cv.getContext("2d"), dpr=window.devicePixelRatio||1;
+  requestAnimationFrame(()=>{
+    const r=cv.getBoundingClientRect(); cv.width=r.width*dpr; cv.height=r.height*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.lineWidth=3.2; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#1f3a56";
+  });
+  sigPts=0; $("sigNext").disabled=true; $("sigPh").style.display="";
+  let down=false,last=null;
+  const pos=e=>{ const b=cv.getBoundingClientRect(); return {x:e.clientX-b.left,y:e.clientY-b.top}; };
+  cv.onpointerdown=e=>{ down=true; cv.setPointerCapture(e.pointerId); last=pos(e); $("sigPh").style.display="none"; };
+  cv.onpointermove=e=>{ if(!down) return; const p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; if(++sigPts>25) $("sigNext").disabled=false; };
+  cv.onpointerup=cv.onpointercancel=()=>{ down=false; };
+}
+function clearSig(){
+  const cv=$("sigCv"), ctx=cv.getContext("2d");
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.restore();
+  sigPts=0; $("sigNext").disabled=true; $("sigPh").style.display="";
+}
+function saveSig(){
+  state.sig=$("sigCv").toDataURL("image/png");
+  ding(true); confetti(60); buzz(80); toast("条约签署成功 ✍️");
+  setTimeout(()=>go("takeoff"),1000);
+}
+
+/* ---------- 起飞 ---------- */
+function initHold(){
+  const btn=$("holdBtn"), fill=$("holdFill"), txt=$("holdTxt"), jet=$("jet");
+  let start=null, raf, done=false; const DUR=2200;
+  jet.className="jet"; jet.style.transform=""; fill.style.width="0"; txt.textContent="按住起飞";
+  const tick=t=>{
+    if(start===null) start=t;
+    const p=Math.min((t-start)/DUR,1);
+    fill.style.width=(p*100)+"%"; jet.style.transform=`translateX(${p*30}px)`;
+    txt.textContent = p<.4?"引擎启动中…":p<.8?"加速滑行…":"即将起飞！";
+    if(p<1) raf=requestAnimationFrame(tick); else launch();
+  };
+  const launch=()=>{
+    done=true; txt.textContent="起飞 ✈️"; buzz([200,80,300]); ding(true);
+    jet.style.transform=""; jet.classList.add("fly");
+    setTimeout(()=>{ go("pass"); confetti(220); },1900);
+  };
+  const stop=()=>{ if(done) return; cancelAnimationFrame(raf); start=null; fill.style.width="0"; jet.style.transform=""; txt.textContent="按住起飞"; };
+  btn.onpointerdown=e=>{ if(done) return; e.preventDefault(); buzz(30); raf=requestAnimationFrame(tick); };
+  btn.onpointerup=btn.onpointerleave=btn.onpointercancel=()=>{ if(!done && start!==null) toast("不要放手，继续按住 ✋"); stop(); };
+  btn.oncontextmenu=e=>e.preventDefault();
+}
+
+/* ---------- 登机牌 ---------- */
+function renderPass(){
+  const C=CONFIG, set=(id,v)=>$(id).textContent=v;
+  set("pAir",C.airline); set("pAirEn",C.airlineEn); set("sAir",C.airline);
+  set("pName",C.passName); set("pTicket",C.eticket);
+  set("pFrom",C.fromCode); set("pTo",C.toCode); set("pFromFull",C.fromFull); set("pToFull",C.toFull);
+  set("pFlight",C.flightNo); set("pDate",C.dateCode); set("pClass",C.cabin); set("pSeat",C.seat);
+  set("pBoard",C.boarding); set("pGate",C.gate); set("pClose",C.closes); set("pGroup",C.group);
+  set("sName",C.passName); set("sFrom",C.fromCode); set("sTo",C.toCode);
+  set("sFlight",C.flightNo); set("sDate",C.dateCode.slice(0,5)); set("sSeat",C.seat);
+  set("sGate",C.gate); set("sBoard",C.boarding); set("sSeq",C.seq);
+  set("pComp",C.companion+" · "+C.herSeat+" 💗");
+  set("pPref", state.pref ? state.pref.e+" "+state.pref.n : "—");
+  $("loveWrap").style.display = state.love ? "" : "none"; set("loveShow", state.love ? "“"+state.love+"”" : "");
+  $("sigWrap").style.display = state.sig ? "" : "none"; if(state.sig) $("sigImg").src=state.sig;
+  set("bctext", [C.flightNo,C.dateCode,C.seat,C.seq].join(" "));
+  $("letter").textContent=C.letter;
+  const bc=$("barcode"); bc.innerHTML="";
+  let seed=0; for(const ch of C.flightNo+C.passenger) seed+=ch.charCodeAt(0);
+  for(let i=0;i<70;i++){ seed=(seed*9301+49297)%233280; const w=1+Math.floor(seed/233280*3); const b=document.createElement("i"); b.style.width=w+"px"; bc.appendChild(b); }
+  const wa=$("waBtn");
+  if(C.whatsapp){ wa.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent("机长，我已登机 ✈️ "+C.flightNo+" 座位 "+C.seat+(state.love?"\n\n我想对你说：\n"+state.love:""))}`; wa.style.display="block"; }
+  else wa.style.display="none";
+  const target=new Date(C.departISO).getTime(), cd=$("countdown");
+  const upd=()=>{
+    const ms=target-Date.now();
+    if(isNaN(target)||ms<=0){ cd.innerHTML='<div style="width:auto;padding:8px 16px"><b style="font-size:16px">出发啦 ✈️</b></div>'; return false; }
+    const d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3);
+    cd.innerHTML=[[d,"天"],[h,"时"],[m,"分"],[s,"秒"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><small>${l}</small></div>`).join("");
+    return true;
+  };
+  if(upd()) setInterval(upd,1000);
+}
+
+/* ---------- 背景音乐 ---------- */
+let musicOn=false, musicStarted=false, bgAudio=null, musicGain=null, musicTimer=null, nextT=0, stepI=0;
+// 原创新疆风旋律（不涉及任何版权歌曲）：热瓦普弹拨 + 都塔尔持续低音 + 手鼓
+// 音阶用 D 调的 Hijaz（D Eb F# G A Bb C），节奏是轻快的手鼓节拍
+const STEP=60/132/2;   // 八分音符，132 BPM
+const MEL=[69,70,69,66,67,null,66,63, 62,null,63,66,67,null,69,null, 70,72,70,69,67,69,70,69, 66,null,67,66,63,null,62,null,
+           74,null,72,70,72,null,70,69, 70,69,67,69,66,null,67,69, 70,72,74,72,70,69,67,66, 67,66,63,null,62,null,null,null];
+const hz=m=>440*Math.pow(2,(m-69)/12);
+let noiseBuf=null;
+function noise(t,vol,dec,ftype,freq,q){
+  if(!noiseBuf){ noiseBuf=actx.createBuffer(1,actx.sampleRate*.5,actx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
+  src.buffer=noiseBuf; f.type=ftype; f.frequency.value=freq; if(q) f.Q.value=q;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dec);
+  src.connect(f); f.connect(g); g.connect(musicGain); src.start(t); src.stop(t+dec+.02);
+}
+// 手鼓（dap）：低沉的 dum 和清脆的 tak，加上鼓边铃片
+function dum(t){
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(60,t+.12);
+  g.gain.setValueAtTime(.42,t); g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+  o.connect(g); g.connect(musicGain); o.start(t); o.stop(t+.25);
+  noise(t,.05,.06,"lowpass",400);
+}
+function tak(t,v){ noise(t,v,.07,"bandpass",2600,1.2); noise(t+.004,v*.6,.18,"highpass",8500); }
+// 弹拨乐器（热瓦普 / 都塔尔）
+function pluck(m,t,vol,dec,bright){
+  const o1=actx.createOscillator(), o2=actx.createOscillator(), f=actx.createBiquadFilter(), g=actx.createGain();
+  o1.type="sawtooth"; o2.type="sawtooth"; o1.frequency.value=hz(m); o2.frequency.value=hz(m)*1.004;
+  f.type="lowpass"; f.Q.value=2; f.frequency.setValueAtTime(bright,t); f.frequency.exponentialRampToValueAtTime(500,t+dec);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+dec);
+  o1.connect(f); o2.connect(f); f.connect(g); g.connect(musicGain);
+  o1.start(t); o2.start(t); o1.stop(t+dec+.05); o2.stop(t+dec+.05);
+}
+function schedule(){
+  while(nextT < actx.currentTime + .15){
+    const i=stepI%MEL.length, bar=Math.floor(i/8), pos=i%8;
+    // 手鼓节拍：dum . tak tak dum . tak .
+    if(pos===0||pos===4) dum(nextT);
+    if(pos===2||pos===3||pos===6) tak(nextT,pos===3?.06:.1);
+    noise(nextT,pos%2?.03:.018,.09,"highpass",9000);
+    // 都塔尔持续低音（D 和 A）
+    if(pos===0||pos===4) { pluck(38,nextT,.13,.6,900); pluck(45,nextT+.01,.07,.5,900); }
+    if(pos===2||pos===6) pluck(50,nextT,.05,.3,1200);
+    // 热瓦普旋律（第一遍前 2 小节只有鼓和低音，当作前奏）
+    if(MEL[i]!==null && stepI>=16){
+      pluck(MEL[i],nextT,.11,.4,3200);
+      let n=1; while(n<8 && MEL[(i+n)%MEL.length]===null) n++;
+      for(let k=1;k<n*2;k++) pluck(MEL[i],nextT+k*STEP/2,.07,.22,2600);   // 长音用颤弹
+    }
+    nextT+=STEP; stepI++;
+  }
+}
+function startMusic(){
+  if(musicStarted) return; musicStarted=true; musicOn=true;
+  $("musicBtn").className="musicbtn on";
+  if(CONFIG.music){
+    bgAudio=new Audio(CONFIG.music); bgAudio.loop=true; bgAudio.volume=.6;
+    bgAudio.play().catch(()=>{}); return;
+  }
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    actx.resume && actx.resume();
+    musicGain=actx.createGain(); musicGain.gain.value=.55;
+    const dl=actx.createDelay(), fb=actx.createGain(), wet=actx.createGain();
+    dl.delayTime.value=STEP*1.5; fb.gain.value=.2; wet.gain.value=.18;
+    musicGain.connect(actx.destination); musicGain.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(actx.destination);
+    nextT=actx.currentTime+.1; stepI=0; musicTimer=setInterval(schedule,25);
+  }catch(e){}
+}
+function toggleMusic(){
+  musicOn=!musicOn; $("musicBtn").className="musicbtn "+(musicOn?"on":"off");
+  if(bgAudio){ musicOn ? bgAudio.play() : bgAudio.pause(); return; }
+  if(musicGain) musicGain.gain.setTargetAtTime(musicOn?.55:0, actx.currentTime, .1);
+}
+
+/* ---------- 彩带 ---------- */
+const cc=$("confetti"), cx=cc.getContext("2d"); let parts=[], running=false;
+function resize(){ cc.width=innerWidth; cc.height=innerHeight; } resize(); addEventListener("resize",resize);
+function confetti(n){
+  const cols=["#8fd0f3","#2a7fbd","#ffd6e3","#f5b942","#ffffff","#55ade0"];
+  for(let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*12-4,
+    s:Math.random()*6+4,c:cols[i%cols.length],r:Math.random()*6,vr:(Math.random()-.5)*.3,life:0});
+  if(!running){ running=true; requestAnimationFrame(loop); }
+}
+function loop(){
+  cx.clearRect(0,0,cc.width,cc.height);
+  parts.forEach(p=>{ p.vy+=.35; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life++;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); cx.restore(); });
+  parts=parts.filter(p=>p.y<innerHeight+40 && p.life<400);
+  if(parts.length) requestAnimationFrame(loop); else { running=false; cx.clearRect(0,0,cc.width,cc.height); }
+}
+
+go("welcome");
+</script>
+</body>
+</html>
