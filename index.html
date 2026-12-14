@@ -377,6 +377,11 @@ textarea:focus{border-color:var(--mid)}
             <path d="M62 112 h76 M60 132 h80 M60 152 h80" stroke="#1e6aa3" stroke-width="3"/>
             <line x1="100" y1="92" x2="100" y2="168" stroke="#e8f3fb" stroke-width="3"/>
           </g>
+          <g id="w-gloves" class="wear">
+            <ellipse cx="56" cy="158" rx="11" ry="12" fill="#e4572e"/><ellipse cx="66" cy="152" rx="4" ry="6" fill="#e4572e"/>
+            <ellipse cx="144" cy="158" rx="11" ry="12" fill="#e4572e"/><ellipse cx="134" cy="152" rx="4" ry="6" fill="#e4572e"/>
+            <rect x="45" y="146" width="22" height="5" rx="2.5" fill="#fff"/><rect x="133" y="146" width="22" height="5" rx="2.5" fill="#fff"/>
+          </g>
           <g id="w-scarf" class="wear">
             <rect x="78" y="82" width="44" height="16" rx="8" fill="#e4572e"/>
             <rect x="104" y="90" width="13" height="38" rx="5" fill="#e4572e"/>
@@ -389,7 +394,7 @@ textarea:focus{border-color:var(--mid)}
           </g>
         </svg>
       </div>
-      <div class="warm"><span>保暖程度</span><div class="bar"><i id="warmBar"></i></div><span id="warmTxt">0 / 4</span></div>
+      <div class="warm"><span>保暖程度</span><div class="bar"><i id="warmBar"></i></div><span id="warmTxt">0 / 5</span></div>
       <div class="items" id="outfitItems"></div>
       <button class="btn" id="outNext" disabled onclick="go('love')">穿好了，出发 →</button>
     </div>
@@ -522,7 +527,7 @@ const CONFIG = {
   seq:       "047",
   password:  "xp022",
   whatsapp:  "60184661801",
-  // 背景音乐：留空 = 播放网站自带的八音盒音乐
+  // 背景音乐：留空 = 播放网站自带的新疆风音乐
   // 想换成自己的歌：把 MP3 放进 repo（例如 music.mp3），然后写 music: "music.mp3"
   music:     "",      // 你的 WhatsApp 号码，例如 "60123456789"；留空就不显示按钮
 
@@ -768,6 +773,7 @@ const OUTFIT=[
   { k:"scarf", e:"🧣", n:"围巾",     ok:true, msg:"脖子不冷了 🧣" },
   { k:"hat",   e:"🧶", n:"毛帽",     ok:true, msg:"耳朵保住了 🧶" },
   { k:"boots", e:"🥾", n:"雪靴",     ok:true, msg:"可以踩雪了 🥾" },
+  { k:"gloves",e:"🧤", n:"手套",     ok:true, msg:"手不会冻僵了 🧤" },
   { e:"🩳", n:"短裤", ok:false, msg:"零下 15 度！你想冻成冰棍吗？🥶" },
   { e:"🎽", n:"背心", ok:false, msg:"穿背心去新疆？鼻涕会结冰的 🤧" },
   { e:"🥿", n:"拖鞋", ok:false, msg:"拖鞋踩雪地，脚趾会跟你说再见 ❄️" },
@@ -775,8 +781,8 @@ const OUTFIT=[
 function renderOutfit(){
   const kid=$("kid"); kid.classList.add("cold");
   $("faceCold").style.display=""; $("faceHappy").style.display="none";
-  ["coat","scarf","hat","boots"].forEach(k=>$("w-"+k).classList.remove("on"));
-  $("outNext").disabled=true; $("warmBar").style.width="0"; $("warmTxt").textContent="0 / 4";
+  ["coat","scarf","hat","boots","gloves"].forEach(k=>$("w-"+k).classList.remove("on"));
+  $("outNext").disabled=true; $("warmBar").style.width="0"; const NEED=OUTFIT.filter(x=>x.ok).length; $("warmTxt").textContent="0 / "+NEED;
   const sb=$("snowbox"); sb.querySelectorAll(".flake").forEach(f=>f.remove());
   for(let i=0;i<14;i++){ const f=document.createElement("span"); f.className="flake"; f.textContent="❄";
     f.style.left=Math.random()*100+"%"; f.style.fontSize=(9+Math.random()*10)+"px";
@@ -788,8 +794,8 @@ function renderOutfit(){
     b.onclick=()=>{
       if(it.ok){
         b.classList.add("gone"); $("w-"+it.k).classList.add("on"); worn++; ding();
-        $("warmBar").style.width=(worn/4*100)+"%"; $("warmTxt").textContent=worn+" / 4";
-        if(worn===4){
+        $("warmBar").style.width=(worn/NEED*100)+"%"; $("warmTxt").textContent=worn+" / "+NEED;
+        if(worn===NEED){
           kid.classList.remove("cold"); $("faceCold").style.display="none"; $("faceHappy").style.display="";
           $("outNext").disabled=false; ding(true); confetti(80); buzz([60,40,60]); toast("穿好了！暖呼呼的出发啦 😊");
         }else toast(it.msg);
@@ -902,24 +908,54 @@ function renderPass(){
 
 /* ---------- 背景音乐 ---------- */
 let musicOn=false, musicStarted=false, bgAudio=null, musicGain=null, musicTimer=null, nextT=0, stepI=0;
-// 原创八音盒旋律（不涉及任何版权歌曲）
-const MEL=[76,null,79,null,84,null,79,null, 74,null,79,null,83,null,81,79, 72,null,76,null,81,null,79,76, 77,null,81,null,84,null,null,null,
-           76,79,84,null,83,81,79,null, 74,79,83,null,81,79,74,null, 72,77,81,null,79,77,76,74, 72,null,null,null,67,null,null,null];
-const BASS=[48,43,45,41,48,43,41,48];
-const STEP=0.3;
+// 原创新疆风旋律（不涉及任何版权歌曲）：热瓦普弹拨 + 都塔尔持续低音 + 手鼓
+// 音阶用 D 调的 Hijaz（D Eb F# G A Bb C），节奏是轻快的手鼓节拍
+const STEP=60/132/2;   // 八分音符，132 BPM
+const MEL=[69,70,69,66,67,null,66,63, 62,null,63,66,67,null,69,null, 70,72,70,69,67,69,70,69, 66,null,67,66,63,null,62,null,
+           74,null,72,70,72,null,70,69, 70,69,67,69,66,null,67,69, 70,72,74,72,70,69,67,66, 67,66,63,null,62,null,null,null];
 const hz=m=>440*Math.pow(2,(m-69)/12);
-function note(m,t,vol,type,dec){
+let noiseBuf=null;
+function noise(t,vol,dec,ftype,freq,q){
+  if(!noiseBuf){ noiseBuf=actx.createBuffer(1,actx.sampleRate*.5,actx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
+  src.buffer=noiseBuf; f.type=ftype; f.frequency.value=freq; if(q) f.Q.value=q;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dec);
+  src.connect(f); f.connect(g); g.connect(musicGain); src.start(t); src.stop(t+dec+.02);
+}
+// 手鼓（dap）：低沉的 dum 和清脆的 tak，加上鼓边铃片
+function dum(t){
   const o=actx.createOscillator(), g=actx.createGain();
-  o.type=type; o.frequency.value=hz(m);
-  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+dec);
-  o.connect(g); g.connect(musicGain); o.start(t); o.stop(t+dec+.05);
+  o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(60,t+.12);
+  g.gain.setValueAtTime(.42,t); g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+  o.connect(g); g.connect(musicGain); o.start(t); o.stop(t+.25);
+  noise(t,.05,.06,"lowpass",400);
+}
+function tak(t,v){ noise(t,v,.07,"bandpass",2600,1.2); noise(t+.004,v*.6,.18,"highpass",8500); }
+// 弹拨乐器（热瓦普 / 都塔尔）
+function pluck(m,t,vol,dec,bright){
+  const o1=actx.createOscillator(), o2=actx.createOscillator(), f=actx.createBiquadFilter(), g=actx.createGain();
+  o1.type="sawtooth"; o2.type="sawtooth"; o1.frequency.value=hz(m); o2.frequency.value=hz(m)*1.004;
+  f.type="lowpass"; f.Q.value=2; f.frequency.setValueAtTime(bright,t); f.frequency.exponentialRampToValueAtTime(500,t+dec);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+dec);
+  o1.connect(f); o2.connect(f); f.connect(g); g.connect(musicGain);
+  o1.start(t); o2.start(t); o1.stop(t+dec+.05); o2.stop(t+dec+.05);
 }
 function schedule(){
   while(nextT < actx.currentTime + .15){
     const i=stepI%MEL.length, bar=Math.floor(i/8), pos=i%8;
-    if(MEL[i]!==null){ note(MEL[i],nextT,.22,"sine",1.3); note(MEL[i]+12,nextT,.05,"sine",.6); }
-    if(pos===0) note(BASS[bar],nextT,.14,"triangle",1.1);
-    if(pos===4) note(BASS[bar]+7,nextT,.09,"triangle",.9);
+    // 手鼓节拍：dum . tak tak dum . tak .
+    if(pos===0||pos===4) dum(nextT);
+    if(pos===2||pos===3||pos===6) tak(nextT,pos===3?.06:.1);
+    noise(nextT,pos%2?.03:.018,.09,"highpass",9000);
+    // 都塔尔持续低音（D 和 A）
+    if(pos===0||pos===4) { pluck(38,nextT,.13,.6,900); pluck(45,nextT+.01,.07,.5,900); }
+    if(pos===2||pos===6) pluck(50,nextT,.05,.3,1200);
+    // 热瓦普旋律（第一遍前 2 小节只有鼓和低音，当作前奏）
+    if(MEL[i]!==null && stepI>=16){
+      pluck(MEL[i],nextT,.11,.4,3200);
+      let n=1; while(n<8 && MEL[(i+n)%MEL.length]===null) n++;
+      for(let k=1;k<n*2;k++) pluck(MEL[i],nextT+k*STEP/2,.07,.22,2600);   // 长音用颤弹
+    }
     nextT+=STEP; stepI++;
   }
 }
@@ -933,9 +969,9 @@ function startMusic(){
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
     actx.resume && actx.resume();
-    musicGain=actx.createGain(); musicGain.gain.value=.5;
+    musicGain=actx.createGain(); musicGain.gain.value=.55;
     const dl=actx.createDelay(), fb=actx.createGain(), wet=actx.createGain();
-    dl.delayTime.value=.3; fb.gain.value=.25; wet.gain.value=.25;
+    dl.delayTime.value=STEP*1.5; fb.gain.value=.2; wet.gain.value=.18;
     musicGain.connect(actx.destination); musicGain.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(actx.destination);
     nextT=actx.currentTime+.1; stepI=0; musicTimer=setInterval(schedule,25);
   }catch(e){}
@@ -943,7 +979,7 @@ function startMusic(){
 function toggleMusic(){
   musicOn=!musicOn; $("musicBtn").className="musicbtn "+(musicOn?"on":"off");
   if(bgAudio){ musicOn ? bgAudio.play() : bgAudio.pause(); return; }
-  if(musicGain) musicGain.gain.setTargetAtTime(musicOn?.5:0, actx.currentTime, .1);
+  if(musicGain) musicGain.gain.setTargetAtTime(musicOn?.55:0, actx.currentTime, .1);
 }
 
 /* ---------- 彩带 ---------- */
