@@ -527,7 +527,7 @@ const CONFIG = {
   seq:       "047",
   password:  "xp022",
   whatsapp:  "60184661801",
-  // 背景音乐：留空 = 播放网站自带的新疆风音乐
+  // 背景音乐：留空 = 播放网站自带的轻音乐
   // 想换成自己的歌：把 MP3 放进 repo（例如 music.mp3），然后写 music: "music.mp3"
   music:     "",      // 你的 WhatsApp 号码，例如 "60123456789"；留空就不显示按钮
 
@@ -908,54 +908,37 @@ function renderPass(){
 
 /* ---------- 背景音乐 ---------- */
 let musicOn=false, musicStarted=false, bgAudio=null, musicGain=null, musicTimer=null, nextT=0, stepI=0;
-// 原创新疆风旋律（不涉及任何版权歌曲）：热瓦普弹拨 + 都塔尔持续低音 + 手鼓
-// 音阶用 D 调的 Hijaz（D Eb F# G A Bb C），节奏是轻快的手鼓节拍
-const STEP=60/132/2;   // 八分音符，132 BPM
-const MEL=[69,70,69,66,67,null,66,63, 62,null,63,66,67,null,69,null, 70,72,70,69,67,69,70,69, 66,null,67,66,63,null,62,null,
-           74,null,72,70,72,null,70,69, 70,69,67,69,66,null,67,69, 70,72,74,72,70,69,67,66, 67,66,63,null,62,null,null,null];
+// 原创轻音乐（不涉及任何版权歌曲）：钢琴分解和弦 + 柔和铺底 + 轻轻的旋律，没有鼓
+const STEP=60/76/2;   // 八分音符，76 BPM
+const CHORDS=[[48,55,60,64,67],[47,55,59,62,67],[45,52,57,60,64],[43,52,55,59,64],
+              [41,48,53,57,60],[40,48,55,60,64],[41,48,53,57,60],[43,50,55,59,62]];
+const ARP=[0,1,2,3,4,3,2,1];
+const MEL=[76,null,null,null,74,null,72,null, 74,null,null,null,71,null,null,null, 72,null,74,null,76,null,79,null, 76,null,null,null,null,null,null,null,
+           77,null,76,null,74,null,72,null, 76,null,null,null,72,null,null,null, 72,null,74,null,76,null,77,null, 79,null,null,null,74,null,null,null];
 const hz=m=>440*Math.pow(2,(m-69)/12);
-let noiseBuf=null;
-function noise(t,vol,dec,ftype,freq,q){
-  if(!noiseBuf){ noiseBuf=actx.createBuffer(1,actx.sampleRate*.5,actx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
-  const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
-  src.buffer=noiseBuf; f.type=ftype; f.frequency.value=freq; if(q) f.Q.value=q;
-  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dec);
-  src.connect(f); f.connect(g); g.connect(musicGain); src.start(t); src.stop(t+dec+.02);
-}
-// 手鼓（dap）：低沉的 dum 和清脆的 tak，加上鼓边铃片
-function dum(t){
-  const o=actx.createOscillator(), g=actx.createGain();
-  o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(60,t+.12);
-  g.gain.setValueAtTime(.42,t); g.gain.exponentialRampToValueAtTime(.0001,t+.22);
-  o.connect(g); g.connect(musicGain); o.start(t); o.stop(t+.25);
-  noise(t,.05,.06,"lowpass",400);
-}
-function tak(t,v){ noise(t,v,.07,"bandpass",2600,1.2); noise(t+.004,v*.6,.18,"highpass",8500); }
-// 弹拨乐器（热瓦普 / 都塔尔）
-function pluck(m,t,vol,dec,bright){
-  const o1=actx.createOscillator(), o2=actx.createOscillator(), f=actx.createBiquadFilter(), g=actx.createGain();
-  o1.type="sawtooth"; o2.type="sawtooth"; o1.frequency.value=hz(m); o2.frequency.value=hz(m)*1.004;
-  f.type="lowpass"; f.Q.value=2; f.frequency.setValueAtTime(bright,t); f.frequency.exponentialRampToValueAtTime(500,t+dec);
-  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+dec);
-  o1.connect(f); o2.connect(f); f.connect(g); g.connect(musicGain);
+function piano(m,t,vol,dec){
+  const o1=actx.createOscillator(), o2=actx.createOscillator(), f=actx.createBiquadFilter(), g=actx.createGain(), g2=actx.createGain();
+  o1.type="triangle"; o2.type="sine"; o1.frequency.value=hz(m); o2.frequency.value=hz(m)*2; g2.gain.value=.25;
+  f.type="lowpass"; f.frequency.setValueAtTime(2600,t); f.frequency.exponentialRampToValueAtTime(700,t+dec);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+dec);
+  o1.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(musicGain);
   o1.start(t); o2.start(t); o1.stop(t+dec+.05); o2.stop(t+dec+.05);
+}
+function pad(notes,t,len){
+  notes.forEach(m=>{ [0,.003].forEach(dt=>{
+    const o=actx.createOscillator(), f=actx.createBiquadFilter(), g=actx.createGain();
+    o.type="sine"; o.frequency.value=hz(m)*(1+dt); f.type="lowpass"; f.frequency.value=1100;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.022,t+len*.35); g.gain.linearRampToValueAtTime(.0001,t+len+.4);
+    o.connect(f); f.connect(g); g.connect(musicGain); o.start(t); o.stop(t+len+.5);
+  }); });
 }
 function schedule(){
   while(nextT < actx.currentTime + .15){
-    const i=stepI%MEL.length, bar=Math.floor(i/8), pos=i%8;
-    // 手鼓节拍：dum . tak tak dum . tak .
-    if(pos===0||pos===4) dum(nextT);
-    if(pos===2||pos===3||pos===6) tak(nextT,pos===3?.06:.1);
-    noise(nextT,pos%2?.03:.018,.09,"highpass",9000);
-    // 都塔尔持续低音（D 和 A）
-    if(pos===0||pos===4) { pluck(38,nextT,.13,.6,900); pluck(45,nextT+.01,.07,.5,900); }
-    if(pos===2||pos===6) pluck(50,nextT,.05,.3,1200);
-    // 热瓦普旋律（第一遍前 2 小节只有鼓和低音，当作前奏）
-    if(MEL[i]!==null && stepI>=16){
-      pluck(MEL[i],nextT,.11,.4,3200);
-      let n=1; while(n<8 && MEL[(i+n)%MEL.length]===null) n++;
-      for(let k=1;k<n*2;k++) pluck(MEL[i],nextT+k*STEP/2,.07,.22,2600);   // 长音用颤弹
-    }
+    const i=stepI%MEL.length, bar=Math.floor(i/8), pos=i%8, ch=CHORDS[bar];
+    if(pos===0) pad(ch.slice(2),nextT,STEP*8);
+    piano(ch[ARP[pos]], nextT, pos===0?.12:.07, pos===0?2.4:1.6);
+    // 旋律（第一遍前 4 小节只有钢琴和弦，当作前奏）
+    if(MEL[i]!==null && stepI>=32) piano(MEL[i]+12>84?MEL[i]:MEL[i], nextT+.01, .11, 2.2);
     nextT+=STEP; stepI++;
   }
 }
@@ -971,7 +954,7 @@ function startMusic(){
     actx.resume && actx.resume();
     musicGain=actx.createGain(); musicGain.gain.value=.55;
     const dl=actx.createDelay(), fb=actx.createGain(), wet=actx.createGain();
-    dl.delayTime.value=STEP*1.5; fb.gain.value=.2; wet.gain.value=.18;
+    dl.delayTime.value=STEP*1.5; fb.gain.value=.35; wet.gain.value=.22;
     musicGain.connect(actx.destination); musicGain.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(actx.destination);
     nextT=actx.currentTime+.1; stepI=0; musicTimer=setInterval(schedule,25);
   }catch(e){}
